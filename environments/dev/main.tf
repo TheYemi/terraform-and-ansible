@@ -1,0 +1,51 @@
+terraform {
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~> 5.0"
+    }
+  }
+}
+
+provider "aws" {
+  region = var.aws_region
+}
+
+module "network" {
+  source = "../../modules/network"
+
+  environment         = var.environment
+  project_name        = var.project_name
+  vpc_cidr            = var.vpc_cidr
+  public_subnet_cidr  = var.public_subnet_cidr
+  aws_region          = var.aws_region
+}
+
+module "security" {
+  source = "../../modules/security"
+
+  environment      = var.environment
+  project_name     = var.project_name
+  vpc_id           = module.network.vpc_id
+  allowed_ssh_cidr = var.allowed_ssh_cidr
+  app_port         = var.app_port
+}
+
+module "compute" {
+  source = "../../modules/compute"
+
+  environment       = var.environment
+  project_name      = var.project_name
+  subnet_id         = module.network.public_subnet_id
+  security_group_id = module.security.security_group_id
+  key_name          = module.security.key_name
+  instance_type     = var.instance_type
+  ami_id            = var.ami_id
+}
+
+resource "local_file" "ansible_inventory" {
+  content = templatefile("${path.module}/../../inventory.tpl", {
+    app_ip = module.compute.public_ip
+  })
+  filename = "${path.module}/inventory.ini"
+}
