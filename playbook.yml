@@ -1,0 +1,67 @@
+---
+- name: Deploy Flask App with Docker
+  hosts: appservers
+  become: yes
+  vars:
+    docker_username: "olasehindeo3@gmail.com"
+    docker_password: "{{ lookup('env', 'DOCKER_PASSWORD') }}"
+  tasks:
+    - name: Update system packages
+      yum:
+        name: '*'
+        state: latest
+        update_cache: yes
+
+    - name: Install Docker
+      yum:
+        name: docker
+        state: present
+
+    - name: Start Docker service
+      systemd:
+        name: docker
+        state: started
+        enabled: yes
+
+    - name: Add ec2-user to docker group
+      user:
+        name: ec2-user
+        groups: docker
+        append: yes
+
+    - name: Log in to Docker Hub
+      docker_login:
+        username: "{{ docker_username }}"
+        password: "{{ docker_password }}"
+        state: present
+
+    - name: Pull Flask app image from Docker Hub
+      docker_image:
+        name: theyemiii/flask-cicd-app:latest
+        source: pull
+        state: present
+
+    - name: Stop existing container (if any)
+      docker_container:
+        name: flask-app
+        state: absent
+      ignore_errors: yes
+
+    - name: Run Flask app container
+      docker_container:
+        name: flask-app
+        image: theyemiii/flask-cicd-app:latest
+        state: started
+        restart_policy: always
+        ports:
+          - "5000:5000"
+
+    - name: Wait for app to start
+      wait_for:
+        port: 5000
+        delay: 5
+        timeout: 30
+
+    - name: Display success message
+      debug:
+        msg: "Flask app is running! Access it at http://{{ ansible_host }}:5000"
