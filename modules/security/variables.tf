@@ -23,3 +23,9 @@ variable "app_port" {
   type        = number
   default     = 5000
 }
+
+variable "iam_policy_arns" {
+  description = "List of IAM policy ARNs to attach to the instance role"
+  type        = list(string)
+  default     = []
+}

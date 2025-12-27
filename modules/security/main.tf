@@ -53,3 +53,41 @@ resource "local_file" "private_key" {
   filename        = "${path.root}/ansible-key-${var.environment}.pem"
   file_permission = "0600"
 }
+
+resource "aws_iam_role" "ec2_role" {
+  name = "${var.project_name}-${var.environment}-ec2-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Action = "sts:AssumeRole"
+        Effect = "Allow"
+        Principal = {
+          Service = "ec2.amazonaws.com"
+        }
+      }
+    ]
+  })
+
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-ec2-role"
+    Environment = var.environment
+  }
+}
+
+resource "aws_iam_role_policy_attachment" "ec2_policies" {
+  count      = length(var.iam_policy_arns)
+  role       = aws_iam_role.ec2_role.name
+  policy_arn = var.iam_policy_arns[count.index]
+}
+
+resource "aws_iam_instance_profile" "ec2_profile" {
+  name = "${var.project_name}-${var.environment}-ec2-profile"
+  role = aws_iam_role.ec2_role.name
+
+  tags = {
+    Name        = "${var.project_name}-${var.environment}-ec2-profile"
+    Environment = var.environment
+  }
+}

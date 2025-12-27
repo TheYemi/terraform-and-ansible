@@ -36,18 +36,20 @@ module "security" {
   vpc_id           = module.network.vpc_id
   allowed_ssh_cidr = var.allowed_ssh_cidr
   app_port         = var.app_port
+  iam_policy_arns  = var.iam_policy_arns
 }
 
 module "compute" {
   source = "../../modules/compute"
 
-  environment       = var.environment
-  project_name      = var.project_name
-  subnet_id         = module.network.public_subnet_id
-  security_group_id = module.security.security_group_id
-  key_name          = module.security.key_name
-  instance_type     = var.instance_type
-  ami_id            = var.ami_id
+  environment            = var.environment
+  project_name           = var.project_name
+  subnet_id              = module.network.public_subnet_id
+  security_group_id      = module.security.security_group_id
+  key_name               = module.security.key_name
+  instance_type          = var.instance_type
+  ami_id                 = var.ami_id
+  instance_profile_name  = module.security.instance_profile_name
 }
 
 resource "local_file" "ansible_inventory" {

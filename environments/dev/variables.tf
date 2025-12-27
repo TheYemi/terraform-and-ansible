@@ -50,3 +50,9 @@ variable "app_port" {
   type        = number
   default     = 5000
 }
+
+variable "iam_policy_arns" {
+  description = "List of IAM policy ARNs to attach to EC2 instances"
+  type        = list(string)
+  default     = []
+}

@@ -22,3 +22,13 @@ output "security_group_id" {
   description = "Security Group ID"
   value       = module.security.security_group_id
 }
+
+output "iam_role_name" {
+  description = "IAM role attached to the instance"
+  value       = module.security.iam_role_name
+}
+
+output "iam_role_arn" {
+  description = "ARN of the IAM role"
+  value       = module.security.iam_role_arn
+}
